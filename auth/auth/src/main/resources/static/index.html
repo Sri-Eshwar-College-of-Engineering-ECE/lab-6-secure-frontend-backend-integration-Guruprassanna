@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JWT Auth Demo</title>
+</head>
+<body>
+
+    <h2>Login</h2>
+
+    <input id="username" placeholder="Username"><br><br>
+    <input id="password" type="password" placeholder="Password"><br><br>
+
+    <button onclick="login()">Login</button>
+
+    <h3>Actions</h3>
+
+    <button onclick="getUser()">User API</button>
+    <button onclick="getAdmin()">Admin API</button>
+
+    <p id="result"></p>
+
+<script>
+
+let token = "";
+
+async function login() {
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("/auth/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ username, password })
+    });
+
+    token = await res.text();
+
+    document.getElementById("result").innerText = "Logged in! Token stored.";
+}
+
+async function getUser() {
+
+    const res = await fetch("/user", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+
+    const data = await res.text();
+    document.getElementById("result").innerText = data;
+}
+
+async function getAdmin() {
+
+    const res = await fetch("/admin", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+
+    const data = await res.text();
+    document.getElementById("result").innerText = data;
+}
+
+</script>
+
+</body>
+</html>
